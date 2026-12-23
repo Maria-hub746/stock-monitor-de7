@@ -1,0 +1,156 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stock Monitor</title>
+  <meta name="description" content="Warehouse stock monitor: track inventory levels and see what needs reordering.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="page-bg" aria-hidden="true">
+    <span class="blob blob-a"></span>
+    <span class="blob blob-b"></span>
+  </div>
+
+  <div class="app">
+    <header class="site-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+            <path d="m3.3 7 8.7 5 8.7-5"/>
+            <path d="M12 22V12"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <p class="brand-name">Stock Monitor</p>
+          <p class="brand-tag">Warehouse inventory</p>
+        </div>
+      </div>
+      <p class="header-source">
+        <span class="source-dot" aria-hidden="true"></span>
+        Live data from Northwind
+      </p>
+    </header>
+
+    <main>
+      <section class="intro">
+        <p class="eyebrow">Inventory overview</p>
+        <h1>Warehouse stock, <span class="headline-accent">at a glance.</span></h1>
+        <p class="intro-lead">Track what's on the shelves, spot low stock early, and know exactly what needs reordering.</p>
+      </section>
+
+      <section class="summary" aria-label="Summary" aria-live="polite">
+        <article class="stat-card">
+          <div class="stat-top">
+            <span class="stat-label">Products shown</span>
+            <span class="stat-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7h-9"/><path d="M14 17H5"/><circle cx="17" cy="17" r="3"/><circle cx="7" cy="7" r="3"/></svg>
+            </span>
+          </div>
+          <p class="stat-value" id="stat-total">—</p>
+          <p class="stat-note">in current view</p>
+        </article>
+        <article class="stat-card stat-card-warn">
+          <div class="stat-top">
+            <span class="stat-label">Need reorder</span>
+            <span class="stat-icon stat-icon-warn" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+            </span>
+          </div>
+          <p class="stat-value" id="stat-reorder">—</p>
+          <p class="stat-note">low stock, still on sale</p>
+        </article>
+        <article class="stat-card stat-card-value">
+          <div class="stat-top">
+            <span class="stat-label">Stock value</span>
+            <span class="stat-icon stat-icon-value" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="12" x2="12" y1="2" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </span>
+          </div>
+          <p class="stat-value" id="stat-value">—</p>
+          <p class="stat-note">price × units in stock</p>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Products</h2>
+            <p class="panel-sub" id="panel-sub">Loading catalog…</p>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <label class="field field-search">
+            <span class="field-label">Search by name</span>
+            <div class="input-wrap">
+              <svg class="input-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="search-input" class="input" placeholder="e.g. Chai" autocomplete="off" spellcheck="false">
+            </div>
+          </label>
+
+          <label class="field">
+            <span class="field-label">Category</span>
+            <div class="select-wrap">
+              <select id="category-filter" class="input input-select">
+                <option value="all">All categories</option>
+              </select>
+            </div>
+          </label>
+
+          <div class="field">
+            <span class="field-label">Sort by</span>
+            <div class="segmented" role="group" aria-label="Sort by">
+              <button type="button" class="seg-btn" data-sort="price" id="sort-price" aria-pressed="false">
+                <span>Price</span>
+                <svg class="seg-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+              </button>
+              <button type="button" class="seg-btn" data-sort="stock" id="sort-stock" aria-pressed="false">
+                <span>Stock</span>
+                <svg class="seg-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="status" class="status" role="status" aria-live="polite"></div>
+
+        <div class="table-wrap" id="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Product</th>
+                <th>Category</th>
+                <th>Supplier</th>
+                <th class="num">Price</th>
+                <th class="num">In stock</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="table-body">
+              <!-- rows rendered by app.js -->
+            </tbody>
+          </table>
+        </div>
+
+        <p class="table-footnote" id="table-footnote">
+          <span class="footnote-dot" aria-hidden="true"></span>
+          <span><span class="footnote-swatch" aria-hidden="true"></span> Highlighted rows need reordering (in stock ≤ reorder level, still on sale).</span>
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Data source: <a class="footer-link" href="https://services.odata.org/V4/Northwind/Northwind.svc/" target="_blank" rel="noopener noreferrer">Northwind OData v4</a></p>
+      <p class="footer-note">Read-only demo catalog</p>
+    </footer>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
